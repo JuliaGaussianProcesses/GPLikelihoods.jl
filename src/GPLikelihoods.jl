@@ -46,6 +46,22 @@ include("likelihoods/gamma.jl")
 include("likelihoods/exponential.jl")
 include("likelihoods/negativebinomial.jl")
 
+# Functors ≥ 0.5 recurses into every struct by default, while earlier versions only recurse
+# into types marked with `@functor`. Make the types without `@functor` leaves, so they have
+# no children on every supported Functors version. The `@functor` methods (e.g. for
+# `GaussianLikelihood`) are more specific, so they still apply.
+for T in (
+    AbstractLikelihood,
+    AbstractLink,
+    NBParam,
+    DefaultExpectationMethod,
+    AnalyticExpectation,
+    GaussHermiteExpectation,
+    MonteCarloExpectation,
+)
+    @eval Functors.functor(::Type{<:$T}, x) = (), _ -> x
+end
+
 # TestInterface module
 include("TestInterface.jl")
 
